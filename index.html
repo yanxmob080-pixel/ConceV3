@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Concessionária Premium</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+}
+
+body {
+    background: #000 url("FundoP1.png") center/cover no-repeat fixed;
+    padding: 30px;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+}
+
+.wrapper {
+    background: #fff url("FundoP2.png") center/cover no-repeat fixed;
+    border-radius: 18px;
+    padding: 28px;
+    max-width: 1500px;
+    margin: auto;
+    box-shadow: 0 10px 50px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 25px;
+    flex-shrink: 0;
+}
+
+.title {
+    color: #fff;
+    font-size: clamp(24px, 5vw, 32px);
+    font-weight: 800;
+    text-align: center;
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.search-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.search-row input {
+    flex: 1;
+    min-width: 200px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 2px solid #3E84FE;
+    outline: none;
+    font-size: 15px;
+    transition: border-color 0.3s ease;
+    background: rgba(0, 0, 0, 0.5);
+    color: #fff;
+}
+
+.search-row input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(62, 132, 254, 0.1);
+}
+
+.search-row button {
+    padding: 14px 20px;
+    border-radius: 10px;
+    border: none;
+    background: #3E84FE;
+    color: #fff;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 50px;
+}
+
+.search-row button:hover {
+    background: #2563eb;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(62, 132, 254, 0.4);
+}
+
+.search-row button:active {
+    transform: translateY(0);
+}
+
+/* SETTINGS */
+.settings {
+    display: none;
+    gap: 10px;
+    margin-top: 10px;
+    animation: slideDown 0.3s ease;
+}
+
+.settings.show {
+    display: flex;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.settings input {
+    flex: 1;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    outline: none;
+    font-size: 14px;
+    transition: border-color 0.3s ease;
+    background: rgba(0, 0, 0, 0.5);
+    color: #fff;
+}
+
+.settings input:focus {
+    border-color: #3E84FE;
+    box-shadow: 0 0 0 3px rgba(62, 132, 254, 0.1);
+}
+
+.search-row input::placeholder,
+.settings input::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* GRID CONTAINER */
+.grid-container {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 5px;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+}
+
+.grid-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.grid-container::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+}
+
+.grid-container::-webkit-scrollbar-thumb {
+    background: #3E84FE;
+    border-radius: 10px;
+}
+
+.grid-container::-webkit-scrollbar-thumb:hover {
+    background: #2563eb;
+}
+
+/* GRID */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 15px;
+    padding-bottom: 20px;
+}
+
+.grid:empty::after {
+    content: "Nenhum veículo encontrado";
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px;
+    color: #666;
+    font-size: 18px;
+}
+
+/* CARD */
+.card {
+    position: relative;
+    height: 280px;
+    border-radius: 16px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    background: #f5f5f5;
+}
+
+.card:hover:not(.selected) {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* IMAGENS */
+.card .car-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+}
+
+.card .placeholder-image {
+    opacity: 1;
+    z-index: 1;
+    background: #f5f5f5;
+}
+
+.card .real-image {
+    opacity: 0;
+    z-index: 2;
+}
+
+.card.selected .placeholder-image {
+    opacity: 0;
+}
+
+.card.selected .real-image {
+    opacity: 1;
+}
+
+.card.selected {
+    transform: scale(1.05);
+    box-shadow: 0 18px 40px rgba(62, 132, 254, 0.45);
+}
+
+.card.selected:hover {
+    transform: scale(1.05);
+}
+
+/* INFO */
+.info {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.7) 60%, transparent 100%);
+    pointer-events: none;
+    z-index: 10;
+}
+
+.name {
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9);
+    line-height: 1.3;
+}
+
+.price {
+    font-size: 13px;
+    font-weight: 700;
+    color: #3E84FE;
+    margin-top: 4px;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.class-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 9px;
+    font-weight: 700;
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.class-baixa {
+    background: #22c55e;
+    color: #fff;
+}
+
+.class-media {
+    background: #f59e0b;
+    color: #fff;
+}
+
+.class-alta {
+    background: #ef4444;
+    color: #fff;
+}
+
+/* PURCHASE BUTTON */
+.purchase-section {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 2px solid rgba(255, 255, 255, 0.2);
+    text-align: center;
+    flex-shrink: 0;
+    display: none;
+    animation: fadeIn 0.3s ease;
+}
+
+.purchase-section.show {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.purchase-btn {
+    padding: 18px 40px;
+    border-radius: 12px;
+    border: none;
+    background: #3E84FE;
+    color: #fff;
+    font-weight: 800;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 20px rgba(62, 132, 254, 0.4);
+}
+
+.purchase-btn:hover {
+    background: #2563eb;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(62, 132, 254, 0.6);
+}
+
+.purchase-btn:active {
+    transform: translateY(0);
+}
+
+.selected-info {
+    margin-bottom: 15px;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* TOAST NOTIFICATION */
+.toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    background: rgba(0, 0, 0, 0.9);
+    color: #fff;
+    padding: 16px 24px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    z-index: 9999;
+    opacity: 0;
+    transition: all 0.4s ease;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    max-width: 90%;
+    text-align: center;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.toast.success {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+}
+
+.toast.error {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+/* RESPONSIVE */
+@media (max-width: 1400px) {
+    .grid {
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    }
+}
+
+@media (max-width: 1100px) {
+    .grid {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    }
+    
+    .card {
+        height: 280px;
+    }
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 15px;
+    }
+
+    .wrapper {
+        padding: 20px;
+        min-height: calc(100vh - 30px);
+    }
+
+    .grid {
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 12px;
+    }
+
+    .card {
+        height: 240px;
+    }
+
+    .settings {
+        flex-direction: column;
+    }
+    
+    .name {
+        font-size: 14px;
+    }
+    
+    .price {
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 480px) {
+    .grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .card {
+        height: 220px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+    <div class="header">
+        <h1 class="title">Premium Car's</h1>
+
+        <div class="search-row">
+            <input type="text" id="search" placeholder="Pesquisar veículo..." aria-label="Pesquisar veículo">
+            <button id="settingsBtn" aria-label="Configurações" title="Filtros de preço">⚙</button>
+            <button id="closeBtn" aria-label="Fechar filtros" title="Fechar filtros">✕</button>
+        </div>
+
+        <div class="settings" id="settings">
+            <input type="text" id="minPrice" placeholder="Preço mínimo (ex: 100000)" aria-label="Preço mínimo">
+            <input type="text" id="maxPrice" placeholder="Preço máximo (ex: 500000)" aria-label="Preço máximo">
+        </div>
+    </div>
+
+    <div class="grid-container">
+        <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="purchase-section" id="purchaseSection">
+        <div class="selected-info" id="selectedInfo"></div>
+        <button class="purchase-btn" id="purchaseBtn">💳 COMPRAR VEÍCULO</button>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================================
+// CONFIGURAÇÃO GECKOJU - COMUNICAÇÃO COM SERVIDOR SA-MP/OPEN.MP
+// ============================================================================
+
+/**
+ * Mostra notificação toast
+ * @param {string} message - Mensagem a ser exibida
+ * @param {string} type - Tipo: 'success' ou 'error'
+ */
+function showToast(message, type) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = 'toast ' + type;
+    
+    setTimeout(function() {
+        toast.classList.add('show');
+    }, 10);
+    
+    setTimeout(function() {
+        toast.classList.remove('show');
+    }, 3000);
+}
+
+/**
+ * Envia dados para o servidor via Geckoju
+ * @param {string} action - Ação a ser executada no servidor
+ * @param {object} data - Dados a serem enviados
+ */
+function sendToServer(action, data) {
+    if (window.geckoju && typeof window.geckoju.send === 'function') {
+        const payload = JSON.stringify({
+            action: action,
+            data: data
+        });
+        window.geckoju.send(payload);
+    }
+}
+
+/**
+ * Callback para receber dados do servidor
+ */
+if (window.geckoju) {
+    window.geckoju.onData = function(data) {
+        try {
+            const obj = JSON.parse(data);
+            handleServerResponse(obj);
+        } catch(e) {
+            // Erro silencioso
+        }
+    };
+    
+    window.geckoju.onReady = function() {
+        initializeDealership();
+    };
+}
+
+/**
+ * Processa respostas do servidor
+ */
+function handleServerResponse(response) {
+    // Sucesso na compra
+    if (response.action === "purchase_success") {
+        showToast("✅ " + response.carName + " comprado com sucesso!", "success");
+        
+        // Fecha o navegador após 3 segundos
+        setTimeout(function() {
+            if (window.geckoju && typeof window.geckoju.close === 'function') {
+                window.geckoju.close();
+            }
+        }, 3000);
+    }
+    
+    // Erro na compra
+    else if (response.action === "purchase_error") {
+        showToast("❌ " + response.message, "error");
+    }
+}
+
+/**
+ * Inicializa a concessionária
+ */
+function initializeDealership() {
+    sendToServer("dealership_opened", {
+        timestamp: new Date().toISOString()
+    });
+}
+
+// ============================================================================
+// DADOS DOS VEÍCULOS
+// ============================================================================
+
+const cars = [
+    // CLASSE BAIXA
+    { name: "Volkswagen Jetta GLI", price: 165000, img: "Jetta.png", class: "baixa" },
+    { name: "Volkswagen Passat", price: 175000, img: "Passat.png", class: "baixa" },
+    { name: "Volkswagen Golf 7.5R", price: 295000, img: "Golf.png", class: "baixa" },
+    { name: "Toyota Corolla", price: 185000, img: "Corolla.png", class: "baixa" },
+    
+    // CLASSE MÉDIA
+    { name: "Ford Mustang GT", price: 520000, img: "mustangGT.png", class: "media" },
+    { name: "Chevrolet Corvette ZR1", price: 1100000, img: "Corvette.png", class: "media" },
+    { name: "Porsche 911 Turbo S", price: 950000, img: "911s.png", class: "media" },
+    { name: "BMW 320i", price: 320000, img: "bmw320i.png", class: "media" },
+    { name: "Jeep Cherokee", price: 410000, img: "Cherokee.png", class: "media" },
+    
+    // CLASSE ALTA
+    { name: "Lamborghini STO", price: 3200000, img: "STO.png", class: "alta" },
+    { name: "Lamborghini Huracán", price: 2100000, img: "Huracan.png", class: "alta" },
+    { name: "Lamborghini Urus Hycade", price: 2800000, img: "Hycade.png", class: "alta" },
+    { name: "Audi R8", price: 1800000, img: "R8.png", class: "alta" },
+    { name: "Rolls Royce", price: 4500000, img: "Royce.png", class: "alta" }
+];
+
+// ============================================================================
+// ELEMENTOS DO DOM
+// ============================================================================
+
+const grid = document.getElementById("grid");
+const searchInput = document.getElementById("search");
+const minPriceInput = document.getElementById("minPrice");
+const maxPriceInput = document.getElementById("maxPrice");
+const settingsBtn = document.getElementById("settingsBtn");
+const closeBtn = document.getElementById("closeBtn");
+const settingsDiv = document.getElementById("settings");
+const purchaseSection = document.getElementById("purchaseSection");
+const selectedInfo = document.getElementById("selectedInfo");
+const purchaseBtn = document.getElementById("purchaseBtn");
+
+let selectedCard = null;
+let selectedCar = null;
+
+// ============================================================================
+// FUNÇÕES PRINCIPAIS
+// ============================================================================
+
+/**
+ * Pré-carrega todas as imagens
+ */
+function preloadImages() {
+    const imagesToLoad = ['Car_Select.png'].concat(cars.map(function(car) { return car.img; }));
+    
+    imagesToLoad.forEach(function(src) {
+        const img = new Image();
+        img.src = src;
+    });
+}
+
+/**
+ * Normaliza preço removendo pontos e vírgulas
+ */
+function normalizePrice(value) {
+    if (!value) return null;
+    const cleaned = value.replace(/[.,\s]/g, "");
+    const parsed = Number(cleaned);
+    return isNaN(parsed) ? null : parsed;
+}
+
+/**
+ * Scroll suave para o botão de compra
+ */
+function scrollToPurchaseButton() {
+    setTimeout(function() {
+        purchaseSection.scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'end' 
+        });
+    }, 300);
+}
+
+/**
+ * Renderiza os cards de veículos
+ */
+function render(carsList) {
+    grid.innerHTML = "";
+    selectedCard = null;
+    selectedCar = null;
+    updatePurchaseSection();
+
+    carsList.forEach(function(car, index) {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("aria-label", car.name + " - R$ " + car.price.toLocaleString("pt-BR"));
+        card.dataset.carIndex = index;
+
+        const classLabel = car.class === 'baixa' ? 'Econômica' : 
+                          car.class === 'media' ? 'Média' : 'Premium';
+
+        const placeholderImg = document.createElement('img');
+        placeholderImg.src = 'Car_Select.png';
+        placeholderImg.alt = 'Placeholder';
+        placeholderImg.className = 'car-image placeholder-image';
+        placeholderImg.loading = 'eager';
+        
+        const realImg = document.createElement('img');
+        realImg.src = car.img;
+        realImg.alt = car.name;
+        realImg.className = 'car-image real-image';
+        realImg.loading = 'eager';
+        
+        realImg.onerror = function() {
+            this.style.display = 'none';
+        };
+
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'info';
+        infoDiv.innerHTML = 
+            '<div class="name">' + car.name + '</div>' +
+            '<div class="price">R$ ' + car.price.toLocaleString("pt-BR") + '</div>' +
+            '<span class="class-badge class-' + car.class + '">' + classLabel + '</span>';
+
+        card.appendChild(placeholderImg);
+        card.appendChild(realImg);
+        card.appendChild(infoDiv);
+
+        const handleSelection = function() {
+            if (selectedCard === card) {
+                card.classList.remove("selected");
+                selectedCard = null;
+                selectedCar = null;
+                
+                sendToServer("car_deselected", {
+                    carName: car.name
+                });
+            } else {
+                if (selectedCard) {
+                    selectedCard.classList.remove("selected");
+                }
+                card.classList.add("selected");
+                selectedCard = card;
+                selectedCar = car;
+                
+                sendToServer("car_selected", {
+                    carName: car.name,
+                    carPrice: car.price,
+                    carClass: car.class,
+                    carImage: car.img
+                });
+            }
+            updatePurchaseSection();
+        };
+
+        card.addEventListener("click", handleSelection);
+        
+        card.addEventListener("keypress", function(e) {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleSelection();
+            }
+        });
+
+        grid.appendChild(card);
+    });
+}
+
+/**
+ * Atualiza a seção de compra
+ */
+function updatePurchaseSection() {
+    if (selectedCar) {
+        selectedInfo.textContent = "🚗 Veículo Selecionado: " + selectedCar.name + 
+                                   " - R$ " + selectedCar.price.toLocaleString("pt-BR");
+        purchaseSection.classList.add("show");
+    } else {
+        purchaseSection.classList.remove("show");
+    }
+}
+
+/**
+ * Aplica filtros de pesquisa e preço
+ */
+function applyFilters() {
+    const searchTerm = searchInput.value.toLowerCase().trim();
+    const minPrice = normalizePrice(minPriceInput.value);
+    const maxPrice = normalizePrice(maxPriceInput.value);
+
+    const filteredCars = cars.filter(function(car) {
+        if (searchTerm && car.name.toLowerCase().indexOf(searchTerm) === -1) {
+            return false;
+        }
+        
+        if (minPrice !== null && car.price < minPrice) {
+            return false;
+        }
+        
+        if (maxPrice !== null && car.price > maxPrice) {
+            return false;
+        }
+        
+        return true;
+    });
+
+    render(filteredCars);
+    
+    sendToServer("filters_applied", {
+        searchTerm: searchTerm,
+        minPrice: minPrice,
+        maxPrice: maxPrice,
+        resultsCount: filteredCars.length
+    });
+}
+
+/**
+ * Toggle do painel de configurações
+ */
+function toggleSettings() {
+    const isCurrentlyVisible = settingsDiv.classList.contains("show");
+    
+    if (isCurrentlyVisible) {
+        settingsDiv.classList.remove("show");
+        settingsDiv.style.display = "none";
+    } else {
+        settingsDiv.classList.add("show");
+        settingsDiv.style.display = "flex";
+    }
+}
+
+// ============================================================================
+// EVENT LISTENERS
+// ============================================================================
+
+searchInput.addEventListener("input", applyFilters);
+minPriceInput.addEventListener("input", applyFilters);
+maxPriceInput.addEventListener("input", applyFilters);
+settingsBtn.addEventListener("click", toggleSettings);
+
+closeBtn.addEventListener("click", function() {
+    console.log("[DEALERSHIP] Botão de fechar clicado");
+    
+    // Envia para o servidor
+    sendToServer("dealership_closed", {
+        timestamp: new Date().toISOString()
+    });
+    
+    console.log("[DEALERSHIP] Ação dealership_closed enviada ao servidor");
+    
+    // Tenta fechar o CEF direto também (fallback)
+    setTimeout(function() {
+        if (window.geckoju && typeof window.geckoju.close === 'function') {
+            window.geckoju.close();
+        }
+    }, 100);
+});
+
+// Botão de compra - ENVIA DADOS PARA O SERVIDOR
+purchaseBtn.addEventListener("click", function() {
+    if (selectedCar) {
+        sendToServer("purchase_vehicle", {
+            carName: selectedCar.name,
+            carPrice: selectedCar.price,
+            carClass: selectedCar.class,
+            carImage: selectedCar.img,
+            timestamp: new Date().toISOString()
+        });
+    } else {
+        showToast("⚠️ Selecione um veículo antes de comprar!", "error");
+    }
+});
+
+// ============================================================================
+// PREVENÇÃO DE ZOOM (SEM BLOQUEAR SCROLL)
+// ============================================================================
+
+document.addEventListener('gesturestart', function(e) {
+    e.preventDefault();
+});
+
+// Previne zoom por pinch, mas permite scroll vertical
+document.addEventListener('touchmove', function(e) {
+    if (e.touches.length > 1) {
+        // Bloqueia apenas quando houver 2+ dedos (zoom)
+        e.preventDefault();
+    }
+}, { passive: false });
+
+// ============================================================================
+// INICIALIZAÇÃO
+// ============================================================================
+
+preloadImages();
+render(cars);
+
+if (!window.geckoju) {
+    initializeDealership();
+}
+</script>
+
+</body>
+</html>
